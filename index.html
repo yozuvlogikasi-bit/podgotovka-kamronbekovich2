@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Простой тренажёр: Past Simple (письмо о Токио)</title>
+  <style>
+    /* Базовые переменные и спокойная светлая палитра */
+    :root {
+      --bg: #F6F5F0;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --border: #E2E7E4;
+      --text: #162320;
+      --muted: #52635E;
+      --accent: #0F766E;
+      --accent-hover: #0D5E58;
+      --accent-soft: #E6F4F1;
+      --ok-bg: #ECFDF5;
+      --ok-border: #34D399;
+      --ok-text: #065F46;
+      --err-bg: #FEF2F2;
+      --err-border: #F87171;
+      --err-text: #991B1B;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FBBF24;
+      --warn-text: #92400E;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Верхняя панель */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress-pill {
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #E6ECE9;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.28s ease;
+    }
+
+    .uz-btn {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #CFD9D4;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .uz-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .uz-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* Основной контейнер */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 8px 26px rgba(22, 35, 32, 0.05);
+    }
+
+    /* Короткий 2-шаговый трюк */
+    .trick-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .trick-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .trick-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .ghost-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .trick-steps {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #EDF1EF;
+      display: grid;
+      gap: 10px;
+      font-size: 14.5px;
+      color: #263632;
+    }
+
+    .trick-step {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid #E8ECEA;
+    }
+
+    .trick-step strong {
+      color: var(--accent);
+    }
+
+    /* Карточки практики и теста */
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .sentence-box {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.45;
+      margin: 0 0 10px;
+    }
+
+    .gap-chip {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px dashed #68B5AC;
+    }
+
+    .ru-note {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .uz-note {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid #BDE2DC;
+      color: #0B4F4A;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .options {
+      margin-top: 18px;
+      display: grid;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      min-height: 56px;
+      border-radius: 16px;
+      border: 2px solid #E1E7E4;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 16.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.is-correct {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .option-btn.is-dim {
+      border-color: #EAEEEC;
+      background: #FFFFFF;
+      color: #96A39F;
+    }
+
+    .actions-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .clue-btn {
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clue-btn:hover {
+      background: #FEF3C7;
+    }
+
+    .next-btn {
+      margin-left: auto;
+      padding: 13px 22px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.22);
+    }
+
+    .next-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback.clue {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.err {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    /* Итоги мини-проверки */
+    .result-center {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .result-badge {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: var(--ok-bg);
+      border: 2px solid var(--ok-border);
+      color: var(--ok-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .result-title {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .result-score {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .result-msg {
+      margin: 0 auto 20px;
+      max-width: 460px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .review-list {
+      text-align: left;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .review-item {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .secondary-btn {
+      padding: 13px 20px;
+      border-radius: 14px;
+      border: none;
+      background: #D97706;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #B45309;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 18px;
+        border-radius: 20px;
+      }
+      .sentence-box {
+        font-size: 18.5px;
+      }
+      .option-btn {
+        font-size: 15.5px;
+        padding: 14px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Верхняя панель: прогресс + переключатель узбекских подсказок -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Past Simple • Письмо в Токио</span>
+          <span id="progressText" class="progress-pill">Шаг 1 / 10</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <button
+        id="uzToggleBtn"
+        type="button"
+        class="uz-btn"
+        aria-pressed="false"
+      >
+        Узб подсказки: выкл
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Короткий 2-шаговый трюк сверху -->
+    <section class="card" aria-label="Правило Past Simple">
+      <div class="trick-head">
+        <div class="trick-title-wrap">
+          <span class="trick-badge">2</span>
+          <span>Короткий трюк для Past Simple</span>
+        </div>
+        <button id="trickToggleBtn" type="button" class="ghost-btn">Скрыть</button>
+      </div>
+
+      <div id="trickBody" class="trick-steps">
+        <div class="trick-step">
+          <strong>Шаг 1. Обычные глаголы:</strong> добавь <b>-ed</b> (<i>watch → watched, stay → stayed</i>). Следи за написанием: <i>try → tried</i>, у слов на <b>-e</b> лишнюю не пишем.
+        </div>
+        <div class="trick-step">
+          <strong>Шаг 2. Особые глаголы и «не»:</strong> запомни пары <i>go → went, be → was/were, eat → ate, see → saw</i>. Для отрицания бери <b>didn’t + обычный глагол</b> (не <i>didn’t liked</i>!).
+        </div>
+      </div>
+    </section>
+
+    <!-- Пошаговая практика (10 карточек по письму из Токио) -->
+    <section id="practiceCard" class="card">
+      <div class="eyebrow">Практика • Шаг <span id="practiceNum">1</span> из 10</div>
+      <h2 id="practiceSentence" class="sentence-box"></h2>
+      <p id="practiceRu" class="ru-note"></p>
+      <div id="practiceUz" class="uz-note hidden"></div>
+
+      <div id="practiceOptions" class="options"></div>
+
+      <div class="actions-row">
+        <button id="clueBtn" type="button" class="clue-btn">Подсказка</button>
+        <button id="practiceNextBtn" type="button" class="next-btn hidden">Дальше</button>
+      </div>
+
+      <div id="practiceClue" class="feedback clue hidden"></div>
+      <div id="practiceFeedback" class="feedback hidden"></div>
+    </section>
+
+    <!-- Мини-проверка в конце (6 коротких вопросов) -->
+    <section id="quizCard" class="card hidden">
+      <div class="eyebrow">Мини-проверка • Вопрос <span id="quizNum">1</span> из <span id="quizTotal">6</span></div>
+      <h2 id="quizSentence" class="sentence-box"></h2>
+      <p id="quizRu" class="ru-note"></p>
+      <div id="quizUz" class="uz-note hidden"></div>
+
+      <div id="quizOptions" class="options"></div>
+      <div id="quizFeedback" class="feedback hidden"></div>
+
+      <div class="actions-row">
+        <button id="quizNextBtn" type="button" class="next-btn hidden">Дальше</button>
+      </div>
+    </section>
+
+    <!-- Итоговый экран мини-проверки -->
+    <section id="resultCard" class="card hidden">
+      <div class="result-center">
+        <div class="result-badge">✓</div>
+        <h2 class="result-title">Мини-проверка готова</h2>
+        <p id="resultScore" class="result-score"></p>
+        <p id="resultMessage" class="result-msg"></p>
+        <div id="reviewList" class="review-list"></div>
+
+        <div class="result-actions">
+          <button id="retryMistakesBtn" type="button" class="secondary-btn hidden">Повторить ошибки</button>
+          <button id="restartAllBtn" type="button" class="next-btn">Начать заново</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 10 шагов практики на основе письма из задания 2C (Токио)
+    const PRACTICE_STEPS = [
+      {
+        before: 'My brother and I ',
+        verb: 'travel',
+        after: ' there last year.',
+        ru: 'Мы с братом ездили туда в прошлом году.',
+        uz: 'O‘tgan yili akam bilan u yerga bordik.',
+        clue: 'Есть маркер прошлого (last year). Это обычный глагол — добавь -ed.',
+        correct: 'traveled',
+        why: 'Travel — обычный глагол, в прошлом времени получаем traveled (в британском варианте часто пишется travelled).',
+        traps: {
+          'travel': 'Ловушка со скриншота: без -ed фраза остаётся в начальной форме, а нам нужно прошлое (last year).',
+          'didn’t traveled': 'Двойная ошибка: после didn’t нельзя ставить -ed, да и по смыслу они туда ездили.'
+        },
+        options: ['travel', 'traveled', 'didn’t traveled']
+      },
+      {
+        before: 'We ',
+        verb: 'book',
+        after: ' a hotel for a week.',
+        ru: 'Мы забронировали отель на неделю.',
+        uz: 'Biz bir haftaga mehmonxona band qildik.',
+        clue: 'Обычное действие в прошлом: просто добавь окончание -ed.',
+        correct: 'booked',
+        why: 'Book + -ed = booked («забронировали»).',
+        traps: {
+          'book': 'Это начальная форма — не хватает окончания прошлого времени.',
+          'bookes': 'В английском нет окончания -es для Past Simple.'
+        },
+        options: ['book', 'booked', 'bookes']
+      },
+      {
+        before: 'It ',
+        verb: 'be',
+        after: ' amazing!',
+        ru: 'Это было потрясающе!',
+        uz: 'Bu juda zo‘r bo‘ldi!',
+        clue: 'Глагол be в прошлом меняется на was (для it/he/she/I) или were (для we/you/they).',
+        correct: 'was',
+        why: 'Для единственного числа (It) форма Past Simple от be — was.',
+        traps: {
+          'beed': 'Be — особый глагол, к нему нельзя прибавлять -ed.',
+          'were': 'Were берётся с we, you, they, а здесь подлежащее It.'
+        },
+        options: ['was', 'were', 'beed']
+      },
+      {
+        before: 'At first we ',
+        verb: 'want / look',
+        after: ' to stay in a hotel.',
+        ru: 'Сначала мы хотели / планировали остановиться в отеле.',
+        uz: 'Avvaliga mehmonxonada qolishni xohladik.',
+        clue: 'Обычный глагол want в прошлом получает -ed.',
+        correct: 'wanted',
+        why: 'Want — правильный глагол: в Past Simple будет wanted.',
+        traps: {
+          'want': 'Без -ed нет сигнала прошлого времени.',
+          'didn’t wanted': 'После didn’t окончание -ed не ставится.'
+        },
+        options: ['want', 'wanted', 'didn’t wanted']
+      },
+      {
+        before: 'We ',
+        verb: 'not like',
+        after: ' the tiny apartment in the city centre.',
+        ru: 'Нам не понравилась крошечная квартира в центре.',
+        uz: 'Markazdagi kichik kvartira bizga yoqmadi.',
+        clue: 'Отрицание в Past Simple строится так: didn’t + обычный глагол (без -ed).',
+        correct: 'didn’t like',
+        why: 'Правило отрицания: didn’t забирает прошлое время, поэтому глагол остаётся like.',
+        traps: {
+          'didn’t liked': 'Классическая ловушка: после didn’t нельзя писать -ed (не didn’t liked).',
+          'not liked': 'В Past Simple отрицание делается через didn’t, а не просто not.'
+        },
+        options: ['didn’t like', 'didn’t liked', 'not liked']
+      },
+      {
+        before: 'It was very small, so we ',
+        verb: 'stay',
+        after: ' there only two nights.',
+        ru: 'Она была очень маленькой, поэтому мы пробыли там всего две ночи.',
+        uz: 'U juda kichik edi, shuning uchun u yerda atigi ikki kecha qoldik.',
+        clue: 'Перед -y стоит гласная (a), поэтому букву y сохраняем.',
+        correct: 'stayed',
+        why: 'После гласной в -ay пишем stayed (а не *staid).',
+        traps: {
+          'stay': 'Не хватает показателя прошлого времени.',
+          'staid': 'Так не пишется: при гласной перед -y сохраняем -ed.'
+        },
+        options: ['stay', 'stayed', 'staid']
+      },
+      {
+        before: 'I ',
+        verb: 'love',
+        after: ' it!',
+        ru: 'Мне это очень понравилось!',
+        uz: 'Bu menga juda yoqdi!',
+        clue: 'Слово уже заканчивается на -e — добавь только -d.',
+        correct: 'loved',
+        why: 'Love заканчивается на -e, поэтому достаточно добавить -d: loved.',
+        traps: {
+          'loveed': 'Лишняя буква e: если слово уже кончается на -e, добавляем только -d.',
+          'love': 'Не хватает окончания прошлого времени.'
+        },
+        options: ['love', 'loved', 'loveed']
+      },
+      {
+        before: 'We ',
+        verb: 'walk',
+        after: ' every minute of every day.',
+        ru: 'Мы гуляли каждую минуту каждого дня.',
+        uz: 'Har kuni har daqiqa sayr qildik.',
+        clue: 'Простой правильный глагол: добавь -ed.',
+        correct: 'walked',
+        why: 'Walk + -ed = walked.',
+        traps: {
+          'walk': 'Это начальная форма, без прошлого времени.',
+          'didn’t walked': 'С didn’t глагол не меняем — и по смыслу они гуляли.'
+        },
+        options: ['walk', 'walked', 'didn’t walked']
+      },
+      {
+        before: 'One day, we ',
+        verb: 'visit',
+        after: ' the fish market.',
+        ru: 'Однажды мы заглянули на рыбный рынок.',
+        uz: 'Bir kuni baliq bozoriga bordik.',
+        clue: 'One day в рассказе о поездке — сигнал прошлого. Обычный глагол.',
+        correct: 'visited',
+        why: 'Visit — правильный глагол: visited.',
+        traps: {
+          'visit': 'Без -ed нет формы Past Simple.',
+          'visite': 'Неверное окончание — нужно -ed.'
+        },
+        options: ['visit', 'visited', 'visite']
+      },
+      {
+        before: 'My brother ',
+        verb: 'not like',
+        after: ' the sushi, but I loved it!',
+        ru: 'Моему брату не понравились суши, а мне очень!',
+        uz: 'Akamga sushi yoqmadi, lekin menga juda yoqdi!',
+        clue: 'Отрицание в прошлом: didn’t + базовая форма глагола.',
+        correct: 'didn’t like',
+        why: 'Снова ловушка отрицания: didn’t + like (без -ed).',
+        traps: {
+          'didn’t liked': 'Нельзя ставить -ed после didn’t.',
+          'doesn’t like': 'Doesn’t — это настоящее время, а письмо о прошлой поездке.'
+        },
+        options: ['didn’t like', 'didn’t liked', 'doesn’t like']
+      }
+    ];
+
+    // 6 вопросов мини-проверки (включая особые глаголы go/eat/see и ловушки)
+    const QUIZ_ITEMS = [
+      {
+        id: 'q1',
+        before: 'We ',
+        verb: 'go',
+        after: ' to Tokyo in April.',
+        ru: 'Мы поехали в Токио в апреле.',
+        uz: 'Aprelda Tokioga bordik.',
+        correct: 'went',
+        why: 'Go — особый глагол: в Past Simple это went (не *goed).',
+        traps: {
+          'goed': 'Go — особый глагол, к нему не добавляют -ed.',
+          'go': 'Нужно прошлое время, а не начальная форма.'
+        },
+        options: ['went', 'goed', 'go']
+      },
+      {
+        id: 'q2',
+        before: 'They ',
+        verb: 'not see',
+        after: ' the tower because of rain.',
+        ru: 'Они не увидели башню из-за дождя.',
+        uz: 'Yomg‘ir sababli minorani ko‘rmadilar.',
+        correct: 'didn’t see',
+        why: 'Отрицание в Past Simple: didn’t + базовая форма see.',
+        traps: {
+          'didn’t saw': 'После didn’t берём базовую форму see, а не saw.',
+          'not saw': 'В Past Simple нужен вспомогательный didn’t.'
+        },
+        options: ['didn’t see', 'didn’t saw', 'not saw']
+      },
+      {
+        id: 'q3',
+        before: 'I ',
+        verb: 'eat',
+        after: ' typical street food.',
+        ru: 'Я попробовал(а) местную уличную еду.',
+        uz: 'Mahalliy ko‘cha taomidan yedim.',
+        correct: 'ate',
+        why: 'Eat — особый глагол: в прошлом времени ate.',
+        traps: {
+          'eated': 'Eat меняется на ate, а не на eated.',
+          'eat': 'Это начальная форма без прошлого времени.'
+        },
+        options: ['ate', 'eated', 'eat']
+      },
+      {
+        id: 'q4',
+        before: 'We ',
+        verb: 'try',
+        after: ' to find the station.',
+        ru: 'Мы пытались найти станцию.',
+        uz: 'Stansiyani topishga harakat qildik.',
+        correct: 'tried',
+        why: 'После согласной r буква y меняется на i + ed → tried.',
+        traps: {
+          'tryed': 'При согласной перед -y пишем ied, а не yed.',
+          'trys': 'Это не форма Past Simple.'
+        },
+        options: ['tried', 'tryed', 'trys']
+      },
+      {
+        id: 'q5',
+        before: 'The streets ',
+        verb: 'be',
+        after: ' very clean.',
+        ru: 'Улицы были очень чистыми.',
+        uz: 'Ko‘chalar juda toza edi.',
+        correct: 'were',
+        why: 'Для множественного числа (streets = they) форма be в прошлом — were.',
+        traps: {
+          'was': 'Was подходит для единственного числа (it/he/she), а здесь streets.',
+          'beed': 'Be — особый глагол, -ed не используется.'
+        },
+        options: ['were', 'was', 'beed']
+      },
+      {
+        id: 'q6',
+        before: 'He ',
+        verb: 'not book',
+        after: ' the tickets early.',
+        ru: 'Он не забронировал билеты заранее.',
+        uz: 'U chiptalarni oldindan band qilmadi.',
+        correct: 'didn’t book',
+        why: 'Отрицание строится через didn’t + базовый глагол book.',
+        traps: {
+          'didn’t booked': 'После didn’t окончание -ed не ставится.',
+          'don’t book': 'Don’t — это настоящее время, а не прошлое.'
+        },
+        options: ['didn’t book', 'didn’t booked', 'don’t book']
+      }
+    ];
+
+    // Состояние приложения
+    let uzEnabled = false;
+    let practiceIndex = 0;
+    let practiceSolved = false;
+
+    let quizQueue = QUIZ_ITEMS.map((_, i) => i);
+    let quizPos = 0;
+    let quizSolved = false;
+    let quizHadWrong = false;
+    let firstTryCorrect = 0;
+    let mistakeIndices = [];
+    let sessionRecords = [];
+
+    // Ссылки на DOM
+    const uzToggleBtn = document.getElementById('uzToggleBtn');
+    const trickToggleBtn = document.getElementById('trickToggleBtn');
+    const trickBody = document.getElementById('trickBody');
+
+    const progressText = document.getElementById('progressText');
+    const progressFill = document.getElementById('progressFill');
+
+    const practiceCard = document.getElementById('practiceCard');
+    const quizCard = document.getElementById('quizCard');
+    const resultCard = document.getElementById('resultCard');
+
+    uzToggleBtn.addEventListener('click', () => {
+      uzEnabled = !uzEnabled;
+      uzToggleBtn.setAttribute('aria-pressed', String(uzEnabled));
+      uzToggleBtn.textContent = uzEnabled ? 'Узб подсказки: вкл' : 'Узб подсказки: выкл';
+      syncUzHints();
+    });
+
+    trickToggleBtn.addEventListener('click', () => {
+      const hidden = trickBody.classList.toggle('hidden');
+      trickToggleBtn.textContent = hidden ? 'Показать' : 'Скрыть';
+    });
+
+    function syncUzHints() {
+      const pUz = document.getElementById('practiceUz');
+      const qUz = document.getElementById('quizUz');
+
+      if (!practiceCard.classList.contains('hidden')) {
+        const item = PRACTICE_STEPS[practiceIndex];
+        pUz.textContent = 'UZ: ' + item.uz;
+        pUz.classList.toggle('hidden', !uzEnabled);
+      }
+
+      if (!quizCard.classList.contains('hidden')) {
+        const q = QUIZ_ITEMS[quizQueue[quizPos]];
+        qUz.textContent = 'UZ: ' + q.uz;
+        qUz.classList.toggle('hidden', !uzEnabled);
+      }
+    }
+
+    function setProgress(label, pct) {
+      progressText.textContent = label;
+      progressFill.style.width = pct + '%';
+    }
+
+    function formatSentence(item, chosenValue) {
+      const slot = chosenValue || item.verb;
+      return `${item.before}<span class="gap-chip">${slot}</span>${item.after}`;
+    }
+
+    function renderPractice() {
+      practiceSolved = false;
+      const item = PRACTICE_STEPS[practiceIndex];
+
+      practiceCard.classList.remove('hidden');
+      quizCard.classList.add('hidden');
+      resultCard.classList.add('hidden');
+
+      setProgress(
+        `Практика ${practiceIndex + 1} / ${PRACTICE_STEPS.length}`,
+        ((practiceIndex + 1) / PRACTICE_STEPS.length) * 70
+      );
+
+      document.getElementById('practiceNum').textContent = String(practiceIndex + 1);
+      document.getElementById('practiceSentence').innerHTML = formatSentence(item, null);
+      document.getElementById('practiceRu').textContent = item.ru;
+
+      const clueBox = document.getElementById('practiceClue');
+      const feedback = document.getElementById('practiceFeedback');
+      const nextBtn = document.getElementById('practiceNextBtn');
+      clueBox.classList.add('hidden');
+      clueBox.textContent = '';
+      feedback.classList.add('hidden');
+      feedback.className = 'feedback hidden';
+      feedback.textContent = '';
+      nextBtn.classList.add('hidden');
+
+      syncUzHints();
+
+      const optsEl = document.getElementById('practiceOptions');
+      optsEl.innerHTML = '';
+
+      item.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handlePracticePick(item, opt, btn));
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function handlePracticePick(item, opt, btn) {
+      const feedback = document.getElementById('practiceFeedback');
+      feedback.classList.remove('hidden');
+
+      if (opt !== item.correct) {
+        btn.classList.add('is-wrong');
+        const reason = item.traps[opt] || 'Проверь правило в карточке сверху и попробуй ещё раз.';
+        feedback.className = 'feedback err';
+        feedback.innerHTML = `<strong>Попробуй ещё раз:</strong> ${reason}`;
+        return;
+      }
+
+      practiceSolved = true;
+      document.getElementById('practiceSentence').innerHTML = formatSentence(item, item.correct);
+
+      const allBtns = document.querySelectorAll('#practiceOptions .option-btn');
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === item.correct) {
+          b.classList.add('is-correct');
+        } else {
+          b.classList.add('is-dim');
+        }
+      });
+
+      feedback.className = 'feedback ok';
+      feedback.innerHTML = `<strong>Верно!</strong> ${item.why}`;
+
+      const nextBtn = document.getElementById('practiceNextBtn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent =
+        practiceIndex === PRACTICE_STEPS.length - 1 ? 'Перейти к мини-проверке' : 'Дальше';
+    }
+
+    document.getElementById('clueBtn').addEventListener('click', () => {
+      const item = PRACTICE_STEPS[practiceIndex];
+      const clueBox = document.getElementById('practiceClue');
+      clueBox.classList.remove('hidden');
+      clueBox.textContent = 'Подсказка: ' + item.clue;
+    });
+
+    document.getElementById('practiceNextBtn').addEventListener('click', () => {
+      if (!practiceSolved) return;
+      if (practiceIndex < PRACTICE_STEPS.length - 1) {
+        practiceIndex += 1;
+        renderPractice();
+      } else {
+        startQuiz(QUIZ_ITEMS.map((_, i) => i), true);
+      }
+    });
+
+    function startQuiz(indices, resetStats) {
+      quizQueue = indices;
+      quizPos = 0;
+      quizSolved = false;
+      quizHadWrong = false;
+      if (resetStats) {
+        firstTryCorrect = 0;
+        mistakeIndices = [];
+        sessionRecords = [];
+      }
+
+      practiceCard.classList.add('hidden');
+      resultCard.classList.add('hidden');
+      quizCard.classList.remove('hidden');
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizSolved = false;
+      quizHadWrong = false;
+      const q = QUIZ_ITEMS[quizQueue[quizPos]];
+
+      setProgress(
+        `Тест ${quizPos + 1} / ${quizQueue.length}`,
+        70 + ((quizPos + 1) / quizQueue.length) * 30
+      );
+
+      document.getElementById('quizNum').textContent = String(quizPos + 1);
+      document.getElementById('quizTotal').textContent = String(quizQueue.length);
+      document.getElementById('quizSentence').innerHTML = formatSentence(q, null);
+      document.getElementById('quizRu').textContent = q.ru;
+
+      const feedback = document.getElementById('quizFeedback');
+      const nextBtn = document.getElementById('quizNextBtn');
+      feedback.classList.add('hidden');
+      feedback.className = 'feedback hidden';
+      feedback.textContent = '';
+      nextBtn.classList.add('hidden');
+
+      syncUzHints();
+
+      const optsEl = document.getElementById('quizOptions');
+      optsEl.innerHTML = '';
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleQuizPick(q, opt, btn));
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function handleQuizPick(q, opt, btn) {
+      const qIdx = quizQueue[quizPos];
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.remove('hidden');
+
+      if (opt !== q.correct) {
+        quizHadWrong = true;
+        if (!mistakeIndices.includes(qIdx)) {
+          mistakeIndices.push(qIdx);
+        }
+        btn.classList.add('is-wrong');
+        const reason = q.traps[opt] || 'Проверь правило выше и попробуй снова.';
+        feedback.className = 'feedback err';
+        feedback.innerHTML = `<strong>Ошибка:</strong> ${reason}`;
+        return;
+      }
+
+      if (!quizHadWrong) {
+        firstTryCorrect += 1;
+      }
+
+      sessionRecords.push({
+        qIdx,
+        firstTry: !quizHadWrong,
+        sentence: `${q.before}${q.correct}${q.after}`,
+        why: q.why
+      });
+
+      quizSolved = true;
+      document.getElementById('quizSentence').innerHTML = formatSentence(q, q.correct);
+
+      const allBtns = document.querySelectorAll('#quizOptions .option-btn');
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === q.correct) {
+          b.classList.add('is-correct');
+        } else {
+          b.classList.add('is-dim');
+        }
+      });
+
+      feedback.className = 'feedback ok';
+      feedback.innerHTML = `<strong>Верно!</strong> ${q.why}`;
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = quizPos === quizQueue.length - 1 ? 'Посмотреть результат' : 'Дальше';
+    }
+
+    document.getElementById('quizNextBtn').addEventListener('click', () => {
+      if (!quizSolved) return;
+      if (quizPos < quizQueue.length - 1) {
+        quizPos += 1;
+        renderQuizQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      practiceCard.classList.add('hidden');
+      quizCard.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+
+      setProgress('Готово', 100);
+
+      const total = quizQueue.length;
+      document.getElementById('resultScore').textContent = `С первого раза верно: ${firstTryCorrect} из ${total}`;
+
+      const msg = document.getElementById('resultMessage');
+      const retryBtn = document.getElementById('retryMistakesBtn');
+      const reviewList = document.getElementById('reviewList');
+
+      if (mistakeIndices.length === 0) {
+        msg.textContent = 'Отлично! Ты уверенно справляешься с обычными, особыми глаголами и отрицаниями в Past Simple.';
+        retryBtn.classList.add('hidden');
+      } else {
+        msg.textContent = 'Ничего страшного — нажми «Повторить ошибки», чтобы закрепить сложные случаи.';
+        retryBtn.classList.remove('hidden');
+      }
+
+      reviewList.innerHTML = '';
+      sessionRecords.forEach((rec) => {
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        const tag = rec.firstTry ? '✓ С первого раза' : '↻ Была ошибка';
+        div.innerHTML = `<strong>${tag}:</strong> ${rec.sentence}<br><span style="color:#52635E">${rec.why}</span>`;
+        reviewList.appendChild(div);
+      });
+    }
+
+    document.getElementById('retryMistakesBtn').addEventListener('click', () => {
+      const toRetry = [...mistakeIndices];
+      mistakeIndices = [];
+      firstTryCorrect = 0;
+      sessionRecords = [];
+      startQuiz(toRetry, false);
+    });
+
+    document.getElementById('restartAllBtn').addEventListener('click', () => {
+      practiceIndex = 0;
+      mistakeIndices = [];
+      firstTryCorrect = 0;
+      sessionRecords = [];
+      renderPractice();
+    });
+
+    renderPractice();
+  </script>
+</body>
+</html>
